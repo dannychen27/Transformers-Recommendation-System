@@ -36,7 +36,7 @@
 - [x] Implement best-model selection using validation loss
 - [x] Track training and validation loss
 - [x] Create tiny-batch overfitting experiment
-- [ ] Verify successful overfitting
+- [x] Verify successful overfitting
 - [ ] Implement persistent checkpoint saving/loading
 
 **Completion criteria:**

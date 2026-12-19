@@ -30,7 +30,7 @@
 - [x] Add best-model selection using validation loss
 - [x] Track training/validation loss
 - [x] Add tiny-batch overfitting experiment
-- [ ] Verify successful overfitting
+- [x] Verify successful overfitting
 - [ ] Add persistent model checkpoint saving/loading
 
 ### Evaluation
