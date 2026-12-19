@@ -16,23 +16,29 @@
 - [x] Add unit tests for preprocessing and dataset behavior
 
 ### Transformer model
-- [ ] Implement item embeddings
+- [x] Implement item embeddings
 - [ ] Add positional embeddings
 - [ ] Add padding-aware Transformer encoder
 - [ ] Produce next-item prediction logits
 - [ ] Add model unit tests
+- [x] Determine causal masking requirements for the prediction objective
 
 ### Training
-- [ ] Implement training loop
-- [ ] Add validation
-- [ ] Add checkpointing
-- [ ] Track training/validation loss
+- [x] Implement individual training step
+- [x] Implement training loop
+- [x] Add validation
+- [x] Add best-model selection using validation loss
+- [x] Track training/validation loss
+- [x] Add tiny-batch overfitting experiment
+- [ ] Verify successful overfitting
+- [ ] Add persistent model checkpoint saving/loading
 
 ### Evaluation
 - [ ] Implement popularity baseline
 - [ ] Implement Recall@K
 - [ ] Implement NDCG@K
 - [ ] Compare Transformer against baseline
+- [ ] Evaluate on held-out test set using ranking metrics
 
 ### Experiments
 - [ ] Tune sequence length
