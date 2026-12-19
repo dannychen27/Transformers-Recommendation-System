@@ -3,7 +3,6 @@ import torch
 
 from recommender.models.transformer import TransformerRecommender
 
-
 TEST_BATCH_SIZE = 4
 TEST_SEQUENCE_LENGTH = 5
 TEST_NUM_ITEMS = 20

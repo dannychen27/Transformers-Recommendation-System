@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 DATA_PATH = Path("data/raw/ml-100k/u.data")
 
 

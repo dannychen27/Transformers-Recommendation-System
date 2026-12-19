@@ -1,4 +1,5 @@
 import time
+
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
@@ -25,10 +26,8 @@ from recommender.data.preprocessing import (
     split_sequence,
 )
 from recommender.models.transformer import TransformerRecommender
-from recommender.training.train import train_epoch
 from recommender.training.evaluate import evaluate
-
-
+from recommender.training.train import train_epoch
 
 # 1. Load raw interactions
 df = load_ratings(DATA_PATH)

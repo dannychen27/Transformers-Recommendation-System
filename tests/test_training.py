@@ -3,9 +3,8 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from recommender.models.transformer import TransformerRecommender
-from recommender.training.train import train_epoch, train_step
 from recommender.training.evaluate import evaluate
-
+from recommender.training.train import train_epoch, train_step
 
 TEST_BATCH_SIZE = 4
 TEST_SEQUENCE_LENGTH = 5
