@@ -20,7 +20,7 @@
 - [x] Implement padding-aware Transformer encoder
 - [x] Produce next-item prediction logits
 - [x] Add basic model unit tests
-- [ ] Strengthen model behavior tests
+- [x] Strengthen model behavior tests
 
 **Completion criteria:**
 - Input/output tensor shapes are correct.
