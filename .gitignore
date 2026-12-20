@@ -18,8 +18,6 @@ runs/
 # OS
 .DS_Store
 
-# Data
-data/
 
 # Testing
 .pytest_cache/
