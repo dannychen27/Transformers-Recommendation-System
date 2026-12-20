@@ -112,6 +112,7 @@ def test_run_experiment_records_metrics_and_restores_best_checkpoint(
         validation_examples=[([1, 2], 3)],
         training_sequences=[[1, 2, 3]],
         checkpoint_path=tmp_path / "checkpoint.pt",
+        results_root=tmp_path / "results",
     )
 
     assert len(result["history"]) == 3
@@ -134,6 +135,9 @@ def test_run_experiment_records_metrics_and_restores_best_checkpoint(
         assert entry["duration_seconds"] >= 0
 
     assert torch.all(saved["state_dict"]["weight"] == 2.0)
+    assert (tmp_path / "results" / "checkpoint-test" / "config.json").exists()
+    assert (tmp_path / "results" / "checkpoint-test" / "history.json").exists()
+    assert (tmp_path / "results" / "results.csv").exists()
 
 
 def test_run_experiment_reproduces_initialization_and_shuffle_order(
@@ -182,12 +186,14 @@ def test_run_experiment_reproduces_initialization_and_shuffle_order(
         **common_args,
         training_dataloader=make_dataloader(),
         checkpoint_path=tmp_path / "first.pt",
+        results_root=tmp_path / "first-results",
     )
 
     run_experiment(
         **common_args,
         training_dataloader=make_dataloader(),
         checkpoint_path=tmp_path / "second.pt",
+        results_root=tmp_path / "second-results",
     )
 
     assert torch.equal(initial_weights[0], initial_weights[1])

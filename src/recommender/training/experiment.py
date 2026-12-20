@@ -12,6 +12,7 @@ from recommender.models.transformer import TransformerRecommender
 from recommender.training.checkpoint import load_checkpoint, save_checkpoint
 from recommender.training.evaluate import evaluate
 from recommender.training.experiment_config import ExperimentConfig
+from recommender.training.experiment_results import save_experiment_results
 from recommender.training.reproducibility import set_seed
 from recommender.training.train import train_epoch
 
@@ -25,6 +26,7 @@ def run_experiment(
     training_sequences: list[list[int]],
     checkpoint_path: str | Path,
     k_values: tuple[int, ...] = (5, 10, 20),
+    results_root: str | Path = "experiments/results",
 ) -> dict[str, Any]:
     """Train one experiment and record its validation performance."""
     set_seed(config.seed)
@@ -118,7 +120,7 @@ def run_experiment(
 
     total_duration = time.perf_counter() - experiment_start
 
-    return {
+    result = {
         "experiment_name": config.name,
         "config": {
             field: getattr(config, field) for field in config.__dataclass_fields__
@@ -129,3 +131,10 @@ def run_experiment(
         "checkpoint_path": str(checkpoint_path),
         "total_duration_seconds": total_duration,
     }
+
+    result["result_paths"] = save_experiment_results(
+        result,
+        results_root=results_root,
+    )
+
+    return result
