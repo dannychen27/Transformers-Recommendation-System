@@ -17,10 +17,11 @@
 
 ### Transformer model
 - [x] Implement item embeddings
-- [ ] Add positional embeddings
-- [ ] Add padding-aware Transformer encoder
-- [ ] Produce next-item prediction logits
-- [ ] Add model unit tests
+- [x] Implement positional embeddings
+- [x] Implement padding-aware Transformer encoder
+- [x] Produce next-item prediction logits
+- [x] Add model unit tests
+- [x] Strengthen model behavior tests
 - [x] Determine causal masking requirements for the prediction objective
 
 ### Training
@@ -37,11 +38,20 @@
 - [ ] Implement popularity baseline
 - [ ] Implement Recall@K
 - [ ] Implement NDCG@K
-- [ ] Compare Transformer against baseline
-- [ ] Evaluate on held-out test set using ranking metrics
+- [ ] Define candidate-item construction and ranking evaluation protocol
+- [ ] Evaluate on held-out test data
+- [ ] Compare Transformer against popularity baseline
 
 ### Experiments
-- [ ] Tune sequence length
-- [ ] Tune Transformer architecture
+- [ ] Tune maximum sequence length
+- [ ] Tune embedding dimension
+- [ ] Tune number of attention heads and Transformer layers
+- [ ] Evaluate dropout configurations
 - [ ] Run ablation experiments
-- [ ] Document final results
+
+### Final Results and Reproducibility
+- [ ] Document final architecture and design decisions
+- [ ] Record final experimental configurations
+- [ ] Document evaluation results
+- [ ] Verify reproducibility from a clean environment
+- [ ] Finalize README and project documentation
