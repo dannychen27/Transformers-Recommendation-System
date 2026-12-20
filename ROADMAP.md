@@ -37,7 +37,7 @@
 - [x] Track training and validation loss
 - [x] Create tiny-batch overfitting experiment
 - [x] Verify successful overfitting
-- [ ] Implement persistent checkpoint saving/loading
+- [x] Implement persistent checkpoint saving/loading
 
 **Completion criteria:**
 - Training loss decreases on a small fixed dataset.

@@ -28,7 +28,12 @@ class TransformerRecommender(nn.Module):
         """
         super().__init__()
 
+        self.num_items = num_items
         self.max_sequence_length = max_sequence_length
+        self.embedding_dim = embedding_dim
+        self.num_heads = num_heads
+        self.num_layers = num_layers
+        self.dropout = dropout
         self.pad_token = pad_token
 
         self.item_embedding = nn.Embedding(

@@ -31,7 +31,7 @@
 - [x] Track training/validation loss
 - [x] Add tiny-batch overfitting experiment
 - [x] Verify successful overfitting
-- [ ] Add persistent model checkpoint saving/loading
+- [x] Add persistent model checkpoint saving/loading
 
 ### Evaluation
 - [ ] Implement popularity baseline

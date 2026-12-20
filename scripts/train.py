@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -26,6 +27,7 @@ from recommender.data.preprocessing import (
     split_sequence,
 )
 from recommender.models.transformer import TransformerRecommender
+from recommender.training.checkpoint import load_checkpoint, save_checkpoint
 from recommender.training.evaluate import evaluate
 from recommender.training.train import train_epoch
 
@@ -100,7 +102,7 @@ optimizer = torch.optim.AdamW(
 
 # 7. Train
 best_validation_loss = float("inf")
-best_model_state = None
+checkpoint_path = Path("checkpoints/best_model.pt")
 
 for epoch in range(NUM_EPOCHS):
     print(f"\nStarting epoch {epoch + 1}/{NUM_EPOCHS}...")
@@ -123,9 +125,13 @@ for epoch in range(NUM_EPOCHS):
 
     if validation_loss < best_validation_loss:
         best_validation_loss = validation_loss
-        best_model_state = {
-            key: value.detach().clone() for key, value in model.state_dict().items()
-        }
+        save_checkpoint(
+            checkpoint_path,
+            model,
+            optimizer=optimizer,
+            epoch=epoch + 1,
+            validation_loss=validation_loss,
+        )
 
         print(f"New best model! Validation loss: {validation_loss:.4f}")
 
@@ -138,7 +144,15 @@ for epoch in range(NUM_EPOCHS):
         f"Time: {epoch_duration:.2f}s"
     )
 
-model.load_state_dict(best_model_state)
+checkpoint_metadata = load_checkpoint(
+    checkpoint_path,
+    model,
+    optimizer=optimizer,
+)
+print(
+    f"Restored best checkpoint from epoch {checkpoint_metadata['epoch']} "
+    f"(validation loss: {checkpoint_metadata['validation_loss']:.4f})"
+)
 
 
 # 8. Evaluate on test set
