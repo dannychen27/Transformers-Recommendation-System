@@ -18,6 +18,7 @@ def load_ratings(path: Path) -> pd.DataFrame:
         names=["user_id", "movie_id", "rating", "timestamp"],
     )
 
+
 def build_user_sequences(df: pd.DataFrame) -> dict[int, list[int]]:
     """Build chronological movie sequences for each user.
 
@@ -37,11 +38,7 @@ def build_user_sequences(df: pd.DataFrame) -> dict[int, list[int]]:
         kind="stable",
     )
 
-    return (
-        df.groupby("user_id")["movie_id"]
-        .apply(list)
-        .to_dict()
-    )
+    return df.groupby("user_id")["movie_id"].apply(list).to_dict()
 
 
 def split_sequence(
@@ -115,6 +112,7 @@ def make_validation_examples(
         train_sequence, validation_target, _ = split_sequence(sequence)
         examples.append((train_sequence, validation_target))
     return examples
+
 
 def make_test_examples(
     sequences: dict[int, list[int]],

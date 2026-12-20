@@ -103,4 +103,3 @@ loss = train_step(
 
 print("\nTraining step:")
 print("Loss:", loss)
-

@@ -34,8 +34,7 @@ def test_training_data_pipeline():
     }
 
     train_sequences = {
-        user_id: split_sequence(sequence)[0]
-        for user_id, sequence in sequences.items()
+        user_id: split_sequence(sequence)[0] for user_id, sequence in sequences.items()
     }
 
     examples = [
@@ -175,10 +174,7 @@ def test_model_training_pipeline():
     )
     criterion = nn.CrossEntropyLoss()
 
-    parameters_before = [
-        parameter.detach().clone()
-        for parameter in model.parameters()
-    ]
+    parameters_before = [parameter.detach().clone() for parameter in model.parameters()]
 
     training_loss = train_epoch(
         model=model,
@@ -224,10 +220,7 @@ def test_evaluation_preserves_model_parameters():
     )
     criterion = nn.CrossEntropyLoss()
 
-    parameters_before = [
-        parameter.detach().clone()
-        for parameter in model.parameters()
-    ]
+    parameters_before = [parameter.detach().clone() for parameter in model.parameters()]
 
     evaluate(model, dataloader, criterion)
 

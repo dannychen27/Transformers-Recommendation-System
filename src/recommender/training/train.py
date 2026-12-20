@@ -54,9 +54,6 @@ def train_epoch(
         total_examples += batch_size
 
         if batch_idx % log_interval == 0:
-            print(
-                f"Batch {batch_idx + 1}/{len(dataloader)} "
-                f"| Loss: {loss:.4f}"
-            )
+            print(f"Batch {batch_idx + 1}/{len(dataloader)} | Loss: {loss:.4f}")
 
     return total_loss / total_examples
