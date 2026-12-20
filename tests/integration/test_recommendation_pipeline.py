@@ -202,3 +202,248 @@ def test_model_training_pipeline():
     )
 
     assert torch.isfinite(torch.tensor(evaluation_loss))
+
+
+def test_evaluation_preserves_model_parameters():
+    torch.manual_seed(42)
+
+    examples = [
+        ([1, 2], 3),
+        ([2, 3], 4),
+    ]
+    dataset = SequenceDataset(examples, max_sequence_length=3)
+    dataloader = DataLoader(dataset, batch_size=2)
+
+    model = TransformerRecommender(
+        num_items=10,
+        max_sequence_length=3,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    criterion = nn.CrossEntropyLoss()
+
+    parameters_before = [
+        parameter.detach().clone()
+        for parameter in model.parameters()
+    ]
+
+    evaluate(model, dataloader, criterion)
+
+    for before, after in zip(parameters_before, model.parameters()):
+        assert torch.equal(before, after)
+
+
+def test_evaluation_does_not_compute_gradients():
+    torch.manual_seed(42)
+
+    dataset = SequenceDataset(
+        [([1, 2], 3), ([2, 3], 4)],
+        max_sequence_length=3,
+    )
+    dataloader = DataLoader(dataset, batch_size=2)
+
+    model = TransformerRecommender(
+        num_items=10,
+        max_sequence_length=3,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    model.zero_grad(set_to_none=True)
+
+    evaluate(model, dataloader, nn.CrossEntropyLoss())
+
+    assert all(parameter.grad is None for parameter in model.parameters())
+
+
+def test_evaluation_switches_model_to_eval_mode():
+    torch.manual_seed(42)
+
+    dataset = SequenceDataset(
+        [([1, 2], 3)],
+        max_sequence_length=3,
+    )
+    dataloader = DataLoader(dataset, batch_size=1)
+
+    model = TransformerRecommender(
+        num_items=10,
+        max_sequence_length=3,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    model.train()
+
+    evaluate(model, dataloader, nn.CrossEntropyLoss())
+
+    assert not model.training
+
+
+def test_padding_mask_prevents_padded_positions_from_affecting_output():
+    torch.manual_seed(42)
+
+    model = TransformerRecommender(
+        num_items=10,
+        max_sequence_length=5,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    model.eval()
+
+    input_ids = torch.tensor([[0, 0, 1, 2, 3]])
+
+    with torch.no_grad():
+        original_logits = model(input_ids)
+
+        model.position_embedding.weight[0].add_(100.0)
+        model.position_embedding.weight[1].sub_(100.0)
+
+        modified_logits = model(input_ids)
+
+    assert torch.allclose(
+        original_logits,
+        modified_logits,
+        atol=1e-6,
+        rtol=1e-6,
+    )
+
+
+def test_train_epoch_weights_uneven_batches_correctly():
+    torch.manual_seed(42)
+
+    examples = [
+        ([1], 2),
+        ([1, 2], 3),
+        ([2, 3], 4),
+    ]
+    dataset = SequenceDataset(examples, max_sequence_length=3)
+    dataloader = DataLoader(
+        dataset,
+        batch_size=2,
+        shuffle=False,
+    )
+
+    model = TransformerRecommender(
+        num_items=10,
+        max_sequence_length=3,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    criterion = nn.CrossEntropyLoss(reduction="none")
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.0)
+
+    all_inputs = torch.stack([dataset[i][0] for i in range(len(dataset))])
+    all_targets = torch.stack([dataset[i][1] for i in range(len(dataset))])
+
+    model.eval()
+    with torch.no_grad():
+        expected_loss = criterion(model(all_inputs), all_targets).mean().item()
+
+    actual_loss = train_epoch(
+        model=model,
+        dataloader=dataloader,
+        optimizer=optimizer,
+        criterion=nn.CrossEntropyLoss(),
+    )
+
+    torch.testing.assert_close(
+        torch.tensor(actual_loss),
+        torch.tensor(expected_loss),
+        atol=1e-6,
+        rtol=0,
+    )
+
+
+def test_end_to_end_recommendation_pipeline():
+    torch.manual_seed(42)
+
+    df = pd.DataFrame(
+        {
+            "user_id": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+            "movie_id": [5, 10, 1, 6, 2, 7, 3, 8, 4, 9],
+            "rating": [5, 4, 3, 5, 4, 3, 5, 4, 3, 5],
+            "timestamp": [50, 50, 10, 10, 20, 20, 30, 30, 40, 40],
+        }
+    )
+
+    sequences = build_user_sequences(df)
+
+    assert sequences == {
+        1: [1, 2, 3, 4, 5],
+        2: [6, 7, 8, 9, 10],
+    }
+
+    train_sequences = {}
+    for user_id, sequence in sequences.items():
+        train_sequence, _, _ = split_sequence(sequence)
+        train_sequences[user_id] = train_sequence
+
+    training_examples = [
+        example
+        for sequence in train_sequences.values()
+        for example in make_training_examples(sequence)
+    ]
+    validation_examples = make_validation_examples(sequences)
+    test_examples = make_test_examples(sequences)
+
+    assert len(training_examples) == 4
+    assert len(validation_examples) == 2
+    assert len(test_examples) == 2
+
+    max_sequence_length = 4
+
+    training_loader = DataLoader(
+        SequenceDataset(training_examples, max_sequence_length),
+        batch_size=2,
+        shuffle=False,
+    )
+    validation_loader = DataLoader(
+        SequenceDataset(validation_examples, max_sequence_length),
+        batch_size=2,
+        shuffle=False,
+    )
+    test_loader = DataLoader(
+        SequenceDataset(test_examples, max_sequence_length),
+        batch_size=2,
+        shuffle=False,
+    )
+
+    model = TransformerRecommender(
+        num_items=11,
+        max_sequence_length=max_sequence_length,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+    )
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    criterion = nn.CrossEntropyLoss()
+
+    training_loss = train_epoch(
+        model=model,
+        dataloader=training_loader,
+        optimizer=optimizer,
+        criterion=criterion,
+    )
+    validation_loss = evaluate(
+        model=model,
+        dataloader=validation_loader,
+        criterion=criterion,
+    )
+    test_loss = evaluate(
+        model=model,
+        dataloader=test_loader,
+        criterion=criterion,
+    )
+
+    assert torch.isfinite(torch.tensor(training_loss))
+    assert torch.isfinite(torch.tensor(validation_loss))
+    assert torch.isfinite(torch.tensor(test_loss))
