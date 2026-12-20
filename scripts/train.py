@@ -14,6 +14,7 @@ from recommender.config import (
     NUM_EPOCHS,
     NUM_HEADS,
     NUM_LAYERS,
+    RANDOM_SEED,
     TRAIN_BATCH_SIZE,
     TRAIN_LOG_INTERVAL,
 )
@@ -21,7 +22,6 @@ from recommender.data.dataset import SequenceDataset
 from recommender.data.preprocessing import (
     build_user_sequences,
     load_ratings,
-    make_test_examples,
     make_training_examples,
     make_validation_examples,
     split_sequence,
@@ -29,7 +29,13 @@ from recommender.data.preprocessing import (
 from recommender.models.transformer import TransformerRecommender
 from recommender.training.checkpoint import load_checkpoint, save_checkpoint
 from recommender.training.evaluate import evaluate
+from recommender.training.reproducibility import set_seed
 from recommender.training.train import train_epoch
+
+# 0. Configure reproducibility
+set_seed(RANDOM_SEED)
+dataloader_generator = torch.Generator().manual_seed(RANDOM_SEED)
+
 
 # 1. Load raw interactions
 df = load_ratings(DATA_PATH)
@@ -60,6 +66,7 @@ training_dataloader = DataLoader(
     training_dataset,
     batch_size=TRAIN_BATCH_SIZE,
     shuffle=True,
+    generator=dataloader_generator,
 )
 
 
@@ -102,7 +109,8 @@ optimizer = torch.optim.AdamW(
 
 # 7. Train
 best_validation_loss = float("inf")
-checkpoint_path = Path("checkpoints/best_model.pt")
+checkpoint_path = Path("experiments/checkpoints/baseline.pt")
+checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
 for epoch in range(NUM_EPOCHS):
     print(f"\nStarting epoch {epoch + 1}/{NUM_EPOCHS}...")
@@ -153,26 +161,3 @@ print(
     f"Restored best checkpoint from epoch {checkpoint_metadata['epoch']} "
     f"(validation loss: {checkpoint_metadata['validation_loss']:.4f})"
 )
-
-
-# 8. Evaluate on test set
-test_examples = make_test_examples(sequences)
-
-test_dataset = SequenceDataset(
-    test_examples,
-    max_sequence_length=MAX_SEQUENCE_LENGTH,
-)
-
-test_dataloader = DataLoader(
-    test_dataset,
-    batch_size=TRAIN_BATCH_SIZE,
-    shuffle=False,
-)
-
-test_loss = evaluate(
-    model=model,
-    dataloader=test_dataloader,
-    criterion=criterion,
-)
-
-print(f"\nTest Loss: {test_loss:.4f}")

@@ -2,6 +2,8 @@ from pathlib import Path
 
 DATA_PATH = Path("data/raw/ml-100k/u.data")
 
+RANDOM_SEED = 42
+
 
 MAX_SEQUENCE_LENGTH = 5
 
