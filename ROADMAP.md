@@ -45,12 +45,12 @@
 - Best model can be saved and restored.
 
 ## Phase 4: Evaluation and Baselines
-- [ ] Implement popularity baseline
-- [ ] Implement Recall@K
-- [ ] Implement NDCG@K
-- [ ] Define candidate-item construction and ranking evaluation protocol
-- [ ] Evaluate on held-out test data
-- [ ] Compare Transformer against popularity baseline
+- [x] Implement popularity baseline
+- [x] Implement Recall@K
+- [x] Implement NDCG@K
+- [x] Define candidate-item construction and ranking evaluation protocol
+- [x] Evaluate on held-out test data
+- [x] Compare Transformer against popularity baseline
 
 **Completion criteria:**
 - Evaluation uses held-out interactions.
