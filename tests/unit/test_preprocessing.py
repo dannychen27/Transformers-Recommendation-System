@@ -83,3 +83,19 @@ def test_make_test_examples_includes_validation_interaction():
         ([10, 20, 30, 40], 50),
     ]
 
+
+def test_make_training_examples_truncates_long_histories():
+    sequence = [10, 20, 30, 40, 50]
+
+    examples = make_training_examples(
+        sequence,
+        max_sequence_length=2,
+    )
+
+    assert examples == [
+        ([10], 20),
+        ([10, 20], 30),
+        ([20, 30], 40),
+        ([30, 40], 50),
+    ]
+
