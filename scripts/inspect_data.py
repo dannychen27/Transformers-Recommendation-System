@@ -2,11 +2,11 @@ import torch
 from torch.utils.data import DataLoader
 
 from recommender.config import (
-    INSPECT_BATCH_SIZE,
     DATA_PATH,
+    INSPECT_BATCH_SIZE,
+    INSPECT_USER_ID,
     LEARNING_RATE,
     MAX_SEQUENCE_LENGTH,
-    INSPECT_USER_ID,
 )
 from recommender.data.dataset import SequenceDataset
 from recommender.data.preprocessing import (
@@ -17,7 +17,6 @@ from recommender.data.preprocessing import (
 )
 from recommender.models.transformer import TransformerRecommender
 from recommender.training.train import train_step
-
 
 # 1. Load raw interactions
 df = load_ratings(DATA_PATH)

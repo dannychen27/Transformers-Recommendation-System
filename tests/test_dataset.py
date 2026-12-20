@@ -1,10 +1,12 @@
 import torch
 from torch.utils.data import DataLoader
 
-from recommender.data.dataset import SequenceDataset
 from recommender.config import (
-    TEST_MAX_SEQUENCE_LENGTH, TEST_TRUNCATION_LENGTH, TEST_BATCH_SIZE
+    TEST_BATCH_SIZE,
+    TEST_MAX_SEQUENCE_LENGTH,
+    TEST_TRUNCATION_LENGTH,
 )
+from recommender.data.dataset import SequenceDataset
 
 
 def test_short_sequence_is_left_padded():

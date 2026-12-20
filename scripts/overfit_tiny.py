@@ -17,7 +17,6 @@ from recommender.data.preprocessing import (
 from recommender.models.transformer import TransformerRecommender
 from recommender.training.train import train_step
 
-
 TINY_OVERFIT_SIZE = 16
 TINY_OVERFIT_STEPS = 200
 
