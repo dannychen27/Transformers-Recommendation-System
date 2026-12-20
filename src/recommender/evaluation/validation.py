@@ -64,6 +64,7 @@ def evaluate_ranking_metrics(
         dataset,
         batch_size=batch_size,
         shuffle=False,
+        generator=torch.Generator().manual_seed(0),
     )
 
     device = next(model.parameters()).device
