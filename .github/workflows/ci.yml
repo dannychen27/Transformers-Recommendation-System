@@ -29,7 +29,9 @@ jobs:
           python -m pip install -e .
 
       - name: Run Ruff
-        run: python -m ruff check src tests scripts
+        run: |
+          python -m ruff check src tests scripts
+          python -m ruff format --check src tests scripts
 
   unit-tests:
     runs-on: ubuntu-latest

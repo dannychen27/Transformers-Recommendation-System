@@ -25,6 +25,7 @@ def test_build_user_sequences():
     assert sequences[1] == [20, 30, 10]
     assert sequences[2] == [40]
 
+
 def test_split_sequence():
     sequence = [1, 2, 3, 4, 5]
 
@@ -33,6 +34,7 @@ def test_split_sequence():
     assert train == [1, 2, 3]
     assert validation == 4
     assert test == 5
+
 
 def test_make_training_examples():
     sequence = [10, 20, 30, 40]
@@ -59,6 +61,7 @@ def test_make_validation_examples():
         ([50, 60], 70),
     ]
 
+
 def test_make_test_examples():
     sequences = {
         1: [10, 20, 30, 40],
@@ -71,6 +74,7 @@ def test_make_test_examples():
         ([10, 20, 30], 40),
         ([50, 60, 70], 80),
     ]
+
 
 def test_make_test_examples_includes_validation_interaction():
     sequences = {
@@ -98,4 +102,3 @@ def test_make_training_examples_truncates_long_histories():
         ([20, 30], 40),
         ([30, 40], 50),
     ]
-

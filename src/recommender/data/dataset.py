@@ -48,14 +48,11 @@ class SequenceDataset(Dataset):
         history, target = self.examples[index]
 
         # Keep only the most recent interactions if the history is too long.
-        history = history[-self.max_sequence_length:]
+        history = history[-self.max_sequence_length :]
 
         # Left-pad so recent interactions stay at the right side.
         padding_length = self.max_sequence_length - len(history)
-        padded_history = (
-            [self.pad_token] * padding_length
-            + history
-        )
+        padded_history = [self.pad_token] * padding_length + history
 
         input_ids = torch.tensor(padded_history, dtype=torch.long)
         target = torch.tensor(target, dtype=torch.long)

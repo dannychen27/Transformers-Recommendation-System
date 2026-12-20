@@ -38,10 +38,7 @@ def test_train_step_updates_model():
 
     targets = torch.tensor([4, 8, 13, 16])
 
-    parameters_before = [
-        parameter.detach().clone()
-        for parameter in model.parameters()
-    ]
+    parameters_before = [parameter.detach().clone() for parameter in model.parameters()]
 
     loss = train_step(
         model,

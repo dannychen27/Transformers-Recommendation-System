@@ -73,9 +73,7 @@ class TransformerRecommender(nn.Module):
         _, sequence_length = input_ids.shape
 
         if sequence_length > self.max_sequence_length:
-            raise ValueError(
-                "Input sequence length exceeds max_sequence_length."
-            )
+            raise ValueError("Input sequence length exceeds max_sequence_length.")
 
         padding_mask = input_ids.eq(self.pad_token)
 

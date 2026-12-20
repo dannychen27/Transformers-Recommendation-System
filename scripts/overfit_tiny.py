@@ -102,4 +102,3 @@ for step in range(TINY_OVERFIT_STEPS):
 
 print(f"\nInitial loss: {initial_loss:.4f}")
 print(f"Final loss:   {loss:.4f}")
-

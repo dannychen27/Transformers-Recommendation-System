@@ -124,14 +124,10 @@ for epoch in range(NUM_EPOCHS):
     if validation_loss < best_validation_loss:
         best_validation_loss = validation_loss
         best_model_state = {
-            key: value.detach().clone()
-            for key, value in model.state_dict().items()
+            key: value.detach().clone() for key, value in model.state_dict().items()
         }
 
-        print(
-            f"New best model! Validation loss: "
-            f"{validation_loss:.4f}"
-        )
+        print(f"New best model! Validation loss: {validation_loss:.4f}")
 
     epoch_duration = time.perf_counter() - epoch_start
 
@@ -166,4 +162,3 @@ test_loss = evaluate(
 )
 
 print(f"\nTest Loss: {test_loss:.4f}")
-
