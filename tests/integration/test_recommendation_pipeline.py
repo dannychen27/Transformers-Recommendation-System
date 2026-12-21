@@ -454,21 +454,28 @@ def test_checkpoint_to_ranking_integration(tmp_path):
 
     max_sequence_length = 3
     training_sequences = [
-        [1, 2, 3, 4],
-        [2, 3, 4, 5],
+        [1, 2, 3, 5],
+        [2, 3, 4],
+        [6, 7],
     ]
     training_examples = [
         ([1], 2),
         ([1, 2], 3),
-        ([1, 2, 3], 4),
+        ([1, 2, 3], 5),
         ([2], 3),
         ([2, 3], 4),
-        ([2, 3, 4], 5),
+        ([6], 7),
     ]
     validation_examples = [
-        ([1, 2, 3], 4),
+        ([1, 2, 3, 5], 4),
         ([2, 3, 4], 5),
     ]
+
+    training_catalogue = {item for sequence in training_sequences for item in sequence}
+
+    for history, target in validation_examples:
+        assert target in training_catalogue
+        assert target not in history
 
     training_loader = DataLoader(
         SequenceDataset(training_examples, max_sequence_length),
@@ -477,7 +484,7 @@ def test_checkpoint_to_ranking_integration(tmp_path):
     )
 
     model = TransformerRecommender(
-        num_items=6,
+        num_items=8,
         max_sequence_length=max_sequence_length,
         embedding_dim=8,
         num_heads=2,
@@ -496,13 +503,26 @@ def test_checkpoint_to_ranking_integration(tmp_path):
     )
     assert torch.isfinite(torch.tensor(training_loss))
 
+    validation_loader = DataLoader(
+        SequenceDataset(validation_examples, max_sequence_length),
+        batch_size=2,
+        shuffle=False,
+    )
+
+    validation_loss = evaluate(
+        model=model,
+        dataloader=validation_loader,
+        criterion=criterion,
+    )
+    assert torch.isfinite(torch.tensor(validation_loss))
+
     checkpoint_path = tmp_path / "no_attention.pt"
     save_checkpoint(
         checkpoint_path,
         model,
         optimizer=optimizer,
         epoch=1,
-        validation_loss=training_loss,
+        validation_loss=validation_loss,
     )
 
     restored_model = load_model_from_checkpoint(checkpoint_path)
@@ -518,7 +538,7 @@ def test_checkpoint_to_ranking_integration(tmp_path):
     assert results["total_users"] == 2
     assert results["warm_item_users"] == 2
     assert results["cold_start_targets"] == 0
-    assert results["candidate_catalogue_size"] == 5
+    assert results["candidate_catalogue_size"] == 7
 
     for metric in (
         "recall@1",

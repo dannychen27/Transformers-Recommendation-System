@@ -173,4 +173,4 @@ python3 -m ruff check .
 python3 -m ruff format --check .
 ```
 
-The latest recorded test suite contains 146 passing tests.
+The latest recorded test suite contains 147 passing tests.
