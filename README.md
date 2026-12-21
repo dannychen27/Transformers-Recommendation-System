@@ -109,6 +109,19 @@ python3 scripts/run_experiments.py
 
 The experiment runner records configurations, training histories, validation ranking metrics, and checkpoints. Experiment outputs are stored under `experiments/` and are excluded from version control.
 
+The training and evaluation scripts use distinct checkpoints:
+
+- `scripts/train.py` trains the baseline and saves
+  `experiments/checkpoints/baseline.pt`.
+- `scripts/evaluate_validation.py` evaluates that baseline checkpoint.
+- `scripts/run_experiments.py` creates individual experiment checkpoints.
+- `scripts/evaluate.py` evaluates the selected
+  `ablation-no-attention-seed-42.pt` experiment checkpoint against the
+  popularity baseline on the held-out test set.
+
+Run `scripts/run_experiments.py` before `scripts/evaluate.py` to ensure the
+selected experiment checkpoint exists.
+
 ## Evaluation
 
 Run validation ranking evaluation:

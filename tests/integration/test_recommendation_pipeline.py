@@ -440,3 +440,90 @@ def test_end_to_end_recommendation_pipeline():
     assert torch.isfinite(torch.tensor(training_loss))
     assert torch.isfinite(torch.tensor(validation_loss))
     assert torch.isfinite(torch.tensor(test_loss))
+
+
+def test_checkpoint_to_ranking_integration(tmp_path):
+    """Train, persist, reconstruct, and evaluate a recommender."""
+    from recommender.evaluation.validation import evaluate_ranking_metrics
+    from recommender.training.checkpoint import (
+        load_model_from_checkpoint,
+        save_checkpoint,
+    )
+
+    torch.manual_seed(42)
+
+    max_sequence_length = 3
+    training_sequences = [
+        [1, 2, 3, 4],
+        [2, 3, 4, 5],
+    ]
+    training_examples = [
+        ([1], 2),
+        ([1, 2], 3),
+        ([1, 2, 3], 4),
+        ([2], 3),
+        ([2, 3], 4),
+        ([2, 3, 4], 5),
+    ]
+    validation_examples = [
+        ([1, 2, 3], 4),
+        ([2, 3, 4], 5),
+    ]
+
+    training_loader = DataLoader(
+        SequenceDataset(training_examples, max_sequence_length),
+        batch_size=2,
+        shuffle=False,
+    )
+
+    model = TransformerRecommender(
+        num_items=6,
+        max_sequence_length=max_sequence_length,
+        embedding_dim=8,
+        num_heads=2,
+        num_layers=1,
+        dropout=0.0,
+        architecture="no_attention",
+    )
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    criterion = nn.CrossEntropyLoss()
+
+    training_loss = train_epoch(
+        model=model,
+        dataloader=training_loader,
+        optimizer=optimizer,
+        criterion=criterion,
+    )
+    assert torch.isfinite(torch.tensor(training_loss))
+
+    checkpoint_path = tmp_path / "no_attention.pt"
+    save_checkpoint(
+        checkpoint_path,
+        model,
+        optimizer=optimizer,
+        epoch=1,
+        validation_loss=training_loss,
+    )
+
+    restored_model = load_model_from_checkpoint(checkpoint_path)
+
+    results = evaluate_ranking_metrics(
+        model=restored_model,
+        examples=validation_examples,
+        training_sequences=training_sequences,
+        batch_size=2,
+        k_values=(1, 2),
+    )
+
+    assert results["total_users"] == 2
+    assert results["warm_item_users"] == 2
+    assert results["cold_start_targets"] == 0
+    assert results["candidate_catalogue_size"] == 5
+
+    for metric in (
+        "recall@1",
+        "ndcg@1",
+        "recall@2",
+        "ndcg@2",
+    ):
+        assert 0.0 <= results[metric] <= 1.0
