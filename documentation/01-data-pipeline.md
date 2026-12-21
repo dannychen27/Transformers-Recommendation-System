@@ -1,8 +1,7 @@
-# Technical Notes
+# 1. Data Pipeline
 
-## 1. Data Pipeline
 
-### 1.1 Interaction Representation
+## 1.1 Interaction Representation
 
 The project uses the MovieLens 100K dataset, loaded from `data/raw/ml-100k/u.data`.
 
@@ -16,7 +15,7 @@ The current preprocessing pipeline treats each recorded rating as an interaction
 
 Consequently, the model predicts the next movie in a user's interaction sequence rather than predicting a numerical rating.
 
-### 1.2 Chronological User Sequences
+## 1.2 Chronological User Sequences
 
 The function `build_user_sequences()` sorts interactions by `user_id` and `timestamp`, using a stable sort, before grouping movie IDs by user.
 
@@ -30,7 +29,7 @@ Here, each \(i_j\) represents a movie interaction, ordered from earliest to late
 
 A stable sort preserves the original input order when multiple interactions have identical timestamps.
 
-### 1.3 Temporal Train/Validation/Test Split
+## 1.3 Temporal Train/Validation/Test Split
 
 The function `split_sequence()` reserves the final two interactions of each user's sequence for validation and testing.
 
@@ -52,7 +51,7 @@ This preserves chronological ordering and ensures that validation and test targe
 
 The implementation does not explicitly validate minimum sequence length.
 
-### 1.4 Prefix-Based Training Examples
+## 1.4 Prefix-Based Training Examples
 
 Training examples are generated from each user's training sequence using `make_training_examples()`.
 
@@ -74,7 +73,7 @@ Each example uses only interactions preceding its target. This creates multiple 
 
 When a history exceeds `MAX_SEQUENCE_LENGTH`, only its most recent interactions are retained.
 
-### 1.5 Padding and Truncation
+## 1.5 Padding and Truncation
 
 `SequenceDataset` converts each history into a fixed-length tensor.
 

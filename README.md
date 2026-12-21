@@ -2,7 +2,7 @@
 
 A PyTorch sequential recommendation project using MovieLens 100K. The project investigates Transformer-based next-item recommendation, compares architectural alternatives, and evaluates the selected recommender against a popularity baseline.
 
-The experiments produced an interesting result: a simpler neural recommender using item embeddings, positional embeddings, and masked mean pooling achieved competitive ranking performance at a fraction of the training cost of the self-attention model.
+The experiments produced an interesting result: a simpler neural recommender using item embeddings, positional embeddings, and masked mean pooling achieved competitive validation ranking performance, with recorded training runs taking approximately 14–20 seconds compared with 150–160 seconds for the full Transformer reference model.
 
 ## Project Overview
 
