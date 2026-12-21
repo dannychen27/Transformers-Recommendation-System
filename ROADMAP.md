@@ -99,20 +99,20 @@ The core recommendation system, experimental framework, and clean-environment re
 
 ### 7.1 Pull Request and Integration Verification
 
-- [ ] Review the completed Phase 5 pull request.
+- [x] Review the completed Phase 5 pull request.
 - [ ] Confirm CI checks pass.
-- [ ] Merge the pull request into `main`.
+- [x] Merge the pull request into `main`.
 - [ ] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation.
 - [ ] Identify and address meaningful integration-test gaps and failure cases.
-- [ ] Verify the final repository state after merging.
+- [x] Verify the final repository state after merging.
 
 ### 7.2 Portfolio Presentation
 
-- [ ] Add a clear architecture diagram.
-- [ ] Document the recommendation pipeline.
-- [ ] Present experimental methodology and architectural design decisions.
-- [ ] Clearly present final evaluation results against the popularity baseline.
-- [ ] Verify README setup, training, and evaluation instructions.
+- [x] Add a clear architecture diagram.
+- [x] Document the recommendation pipeline.
+- [x] Present experimental methodology and architectural design decisions.
+- [x] Clearly present final evaluation results against the popularity baseline.
+- [x] Verify README setup, training, and evaluation instructions.
 - [ ] Ensure the repository is organized and presentable to external reviewers.
 
 ### 7.3 Job Application Preparation
@@ -124,10 +124,10 @@ The core recommendation system, experimental framework, and clean-environment re
 
 ### 7.4 Project Completion Criteria
 
-- The Phase 5 work is merged into `main`.
-- Important end-to-end workflows have been reviewed.
-- Documentation accurately reflects the final implementation.
-- The repository is ready for public portfolio presentation.
+- [x] The Phase 5 work is merged into `main`.
+- [ ] Important end-to-end workflows have been reviewed.
+- [x] Documentation accurately reflects the final implementation.
+- [ ] The repository is ready for public portfolio presentation.
 
 Once these criteria are satisfied, consider the current project scope complete. Additional features should be treated as optional extensions rather than prerequisites.
 

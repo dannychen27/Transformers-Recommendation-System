@@ -26,6 +26,28 @@ The project includes:
 
 The final selected model is the **no-attention recommender**. It retains learned item and positional embeddings but replaces the Transformer encoder with masked mean pooling over non-padding positions. It is therefore not a Transformer encoder, despite sharing embedding components with the Transformer implementation.
 
+### Recommendation Architecture
+
+The following diagram shows the selected model's inference path. The Transformer encoder is an alternative architecture evaluated during experimentation, not a component of the final selected model.
+
+```mermaid
+flowchart TD
+    A["User's chronological interaction history"] --> B["Item IDs"]
+    B --> C["Item embeddings"]
+    C --> D["Combine with positional embeddings"]
+    D --> E["Masked mean pooling"]
+    E --> F["User-history representation"]
+    F --> G["Candidate movie scoring"]
+    G --> H["Exclude previously observed movies"]
+    H --> I["Rank candidate movies"]
+    I --> J["Top-K recommendations"]
+
+    subgraph Experiments["Alternative architectures evaluated separately"]
+        T["Transformer encoder"]
+        N["Transformer without positional embeddings"]
+    end
+```
+
 ## Dataset
 
 This project uses the [MovieLens 100K dataset](https://grouplens.org/datasets/movielens/100k/).
