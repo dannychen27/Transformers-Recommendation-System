@@ -98,7 +98,7 @@ The earlier Transformer benchmark is documented separately in [the experiment re
 ## Validation and Code Quality
 
 Latest recorded checks:
-- 146 tests passing
+- 147 tests passing
 - Ruff lint checks passing
 - Ruff formatting checks passing
 - Final held-out evaluation completed
