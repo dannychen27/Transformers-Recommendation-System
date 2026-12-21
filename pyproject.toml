@@ -5,6 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "transformer-recommender"
 version = "0.1.0"
+description = "A sequential recommendation system using PyTorch, with architectural experiments and full-catalogue evaluation."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=1.26.4,<2.0",
+    "pandas>=3.0.6,<4.0",
+    "torch>=2.2.2,<2.3",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
