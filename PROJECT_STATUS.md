@@ -1,3 +1,5 @@
+# Project Status
+
 ## Project Checklist
 
 ### Setup
@@ -15,85 +17,96 @@
 - [x] Add DataLoader batching
 - [x] Add unit tests for preprocessing and dataset behavior
 
-### Transformer model
+### Model architectures
 - [x] Implement item embeddings
 - [x] Implement positional embeddings
 - [x] Implement padding-aware Transformer encoder
+- [x] Implement no-positional-embedding ablation
+- [x] Implement no-attention masked-mean-pooling ablation
 - [x] Produce next-item prediction logits
 - [x] Add model unit tests
-- [x] Strengthen model behavior tests
 - [x] Determine causal masking requirements for the prediction objective
 
-### Training
-- [x] Implement individual training step
-- [x] Implement training loop
-- [x] Add validation
+### Training and checkpointing
+- [x] Implement training and validation loops
 - [x] Add best-model selection using validation loss
-- [x] Track training/validation loss
+- [x] Track training and validation loss
 - [x] Add tiny-batch overfitting experiment
 - [x] Verify successful overfitting
 - [x] Add persistent model checkpoint saving/loading
+- [x] Persist architecture information in checkpoints
+- [x] Support legacy checkpoint architecture inference
 
 ### Evaluation
 - [x] Implement popularity baseline
-- [x] Implement Recall@K
-- [x] Implement NDCG@K
+- [x] Implement Recall@K and NDCG@K
 - [x] Define candidate-item construction and ranking evaluation protocol
+- [x] Implement full-catalogue validation ranking evaluation
 - [x] Evaluate on held-out test data
-- [x] Compare Transformer against popularity baseline
+- [x] Compare recommender against popularity baseline
 
 ### Experiments
-- [ ] Tune maximum sequence length
-- [ ] Tune embedding dimension
-- [ ] Tune number of attention heads and Transformer layers
-- [ ] Evaluate dropout configurations
-- [ ] Run ablation experiments
+- [x] Establish reproducible experiment configurations
+- [x] Implement experiment runner and result persistence
+- [x] Tune maximum sequence length
+- [x] Tune embedding dimension
+- [x] Evaluate attention-head configurations
+- [x] Evaluate Transformer layer counts
+- [x] Evaluate dropout configurations
+- [x] Evaluate learning-rate configurations
+- [x] Run architecture ablation experiments
+- [x] Compare promising configurations across multiple seeds
+- [x] Select final model candidate using validation results
 
-### Final Results and Reproducibility
-- [ ] Document final architecture and design decisions
-- [ ] Record final experimental configurations
-- [ ] Document evaluation results
-- [ ] Verify reproducibility from a clean environment
-- [ ] Finalize README and project documentation
+### Documentation and reproducibility
+- [x] Document final architecture and design decisions
+- [x] Record experimental configurations and results
+- [x] Document held-out evaluation results
+- [x] Update README and project documentation
+- [x] Verify reproducibility from a clean environment
 
-## Current Benchmark
+## Final Held-Out Benchmark
 
 **Dataset:** MovieLens 100K
+
+**Selected checkpoint:** `experiments/checkpoints/ablation-no-attention-seed-42.pt`
+
+**Selected architecture:** Item embeddings + positional embeddings + masked mean pooling. This model does not contain a Transformer encoder or self-attention.
 
 **Evaluation protocol:**
 - 943 total users
 - 940 warm-item test users
-- 3 cold-start test targets excluded from warm-item evaluation
+- 3 cold-start test targets excluded
 - 1,678 warm-item candidates
 - Full-catalog ranking with previously observed items excluded
-- Popularity scores calculated from raw training interactions
+- Popularity scores calculated from training interactions
 - Macro-averaged Recall@K and NDCG@K
 
-| Metric | Transformer | Popularity |
+| Metric | No attention | Popularity |
 |---|---:|---:|
-| Recall@5 | 0.0894 | 0.0585 |
-| NDCG@5 | 0.0565 | 0.0364 |
-| Recall@10 | 0.1574 | 0.0862 |
-| NDCG@10 | 0.0781 | 0.0450 |
-| Recall@20 | 0.2404 | 0.1266 |
-| NDCG@20 | 0.0990 | 0.0552 |
+| Recall@5 | 0.0904 | 0.0585 |
+| NDCG@5 | 0.0605 | 0.0364 |
+| Recall@10 | 0.1468 | 0.0862 |
+| NDCG@10 | 0.0785 | 0.0450 |
+| Recall@20 | 0.2309 | 0.1266 |
+| NDCG@20 | 0.0995 | 0.0552 |
 
-The Transformer outperforms the popularity baseline across all six reported ranking metrics.
+The selected recommender outperformed popularity across all six reported ranking metrics.
 
-**Validation status:**
-- 70 tests passing
+The earlier Transformer benchmark is documented separately in [the experiment report](documentation/05-experiments-and-design-decisions.md). Its comparison with the final model is descriptive rather than a controlled architecture comparison.
+
+## Validation and Code Quality
+
+Latest recorded checks:
+- 146 tests passing
 - Ruff lint checks passing
 - Ruff formatting checks passing
-- Held-out evaluation successfully reproduced
+- Final held-out evaluation completed
+
+The experiment records contain 38 runs, including baseline, hyperparameter, matched-seed, and architecture-ablation experiments.
 
 ## Current Phase
 
-**Phase 5: Hyperparameter Tuning and Ablation Studies**
+**Phase 6: Final Documentation and Reproducibility**
 
-Next priorities:
-1. Establish controlled validation-based experiments.
-2. Tune maximum sequence length and embedding dimension.
-3. Evaluate attention heads, Transformer layers, and dropout.
-4. Run ablation experiments and document their results.
-
-The existing held-out test benchmark should remain untouched during hyperparameter selection.
+Documentation, final held-out evaluation, and clean-environment reproducibility verification are complete.

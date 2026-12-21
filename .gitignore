@@ -30,3 +30,6 @@ runs/
 
 # metadata
 *.egg-info/
+
+# Generated experiment outputs
+experiments/results/

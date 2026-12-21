@@ -140,3 +140,142 @@ def test_gradients_propagate_through_model():
     # Prediction head.
     assert model.output.weight.grad is not None
     assert torch.count_nonzero(model.output.weight.grad) > 0
+
+
+@pytest.mark.parametrize(
+    "architecture",
+    [
+        "transformer",
+        "no_positional_embeddings",
+        "no_attention",
+    ],
+)
+def test_architecture_variants_produce_valid_output(architecture):
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture=architecture,
+    )
+    input_ids = torch.tensor(
+        [
+            [0, 0, 1, 2, 3],
+            [0, 4, 5, 6, 7],
+        ]
+    )
+
+    logits = model(input_ids)
+
+    assert logits.shape == (2, TEST_NUM_ITEMS)
+    assert torch.isfinite(logits).all()
+
+
+def test_no_positional_embeddings_removes_position_embedding():
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture="no_positional_embeddings",
+    )
+
+    assert model.position_embedding is None
+    assert model.encoder is not None
+
+
+def test_no_attention_removes_transformer_encoder():
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture="no_attention",
+    )
+
+    assert model.encoder is None
+    assert model.position_embedding is not None
+
+
+def test_no_attention_excludes_padding_positions_from_pooling():
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture="no_attention",
+    )
+    model.eval()
+
+    input_ids = torch.tensor([[0, 0, 1, 2, 3]])
+
+    with torch.no_grad():
+        original_logits = model(input_ids)
+
+        # Positional embeddings at padded positions must not contribute.
+        model.position_embedding.weight[0:2].fill_(1000.0)
+
+        modified_logits = model(input_ids)
+
+    assert torch.allclose(
+        original_logits,
+        modified_logits,
+        atol=1e-5,
+    )
+
+
+def test_no_attention_handles_all_padding_input():
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture="no_attention",
+    )
+
+    input_ids = torch.zeros((2, TEST_SEQUENCE_LENGTH), dtype=torch.long)
+    logits = model(input_ids)
+
+    assert logits.shape == (2, TEST_NUM_ITEMS)
+    assert torch.isfinite(logits).all()
+
+
+@pytest.mark.parametrize(
+    "architecture",
+    [
+        "no_positional_embeddings",
+        "no_attention",
+    ],
+)
+def test_ablation_architectures_propagate_gradients(architecture):
+    model = TransformerRecommender(
+        num_items=TEST_NUM_ITEMS,
+        max_sequence_length=TEST_SEQUENCE_LENGTH,
+        architecture=architecture,
+    )
+    input_ids = torch.tensor(
+        [
+            [0, 0, 1, 2, 3],
+            [0, 4, 5, 6, 7],
+        ]
+    )
+    targets = torch.tensor([8, 9])
+
+    logits = model(input_ids)
+    loss = torch.nn.functional.cross_entropy(logits, targets)
+    loss.backward()
+
+    item_gradients = model.item_embedding.weight.grad
+    assert item_gradients is not None
+    assert torch.count_nonzero(item_gradients[1:]) > 0
+
+    assert model.output.weight.grad is not None
+    assert torch.count_nonzero(model.output.weight.grad) > 0
+
+    if architecture == "no_positional_embeddings":
+        assert model.position_embedding is None
+        encoder_gradients = [parameter.grad for parameter in model.encoder.parameters()]
+        assert all(gradient is not None for gradient in encoder_gradients)
+        assert any(torch.count_nonzero(gradient) > 0 for gradient in encoder_gradients)
+    else:
+        assert model.encoder is None
+        assert model.position_embedding.weight.grad is not None
+        assert torch.count_nonzero(model.position_embedding.weight.grad) > 0
+
+
+def test_model_rejects_unsupported_architecture():
+    with pytest.raises(ValueError, match="Unsupported architecture"):
+        TransformerRecommender(
+            num_items=TEST_NUM_ITEMS,
+            architecture="unsupported",
+        )
