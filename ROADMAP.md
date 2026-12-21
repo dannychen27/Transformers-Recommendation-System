@@ -100,7 +100,7 @@ The core recommendation system, experimental framework, and clean-environment re
 ### 7.1 Pull Request and Integration Verification
 
 - [x] Review the completed Phase 5 pull request.
-- [ ] Confirm CI checks pass.
+- [x] Confirm CI checks pass.
 - [x] Merge the pull request into `main`.
 - [ ] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation.
 - [ ] Identify and address meaningful integration-test gaps and failure cases.
