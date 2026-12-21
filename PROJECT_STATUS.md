@@ -124,7 +124,7 @@ The experiment records contain 38 runs, including baseline, hyperparameter, matc
 
 ### Remaining
 
-- [ ] Confirm GitHub Actions checks pass for the latest pushed commits
+- [x] Confirm GitHub Actions checks pass for the latest pushed commits
 - [ ] Write 2–3 resume bullets describing the project
 - [ ] Prepare an explanation of architectural choices and model-selection results
 - [ ] Prepare to discuss experimental methodology, evaluation limitations,
