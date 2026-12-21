@@ -113,12 +113,13 @@ The experiment records contain 38 runs, including baseline, hyperparameter, matc
 - [x] Document the recommendation pipeline and final evaluation results
 - [x] Add the architecture diagram to the README
 - [x] Document and verify README installation, training, evaluation, and testing instructions
+- [x] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation
+- [x] Identify and address meaningful integration-test gaps and failure cases
 
 ### Remaining
-- [ ] Confirm CI checks pass
-- [ ] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation
-- [ ] Identify and address meaningful integration-test gaps and failure cases
-- [ ] Complete final portfolio presentation review
+- [ ] Confirm CI checks pass for the latest changes
+- [ ] Merge the integration-test improvements into `main`
+- [ ] Complete final repository organization and portfolio presentation review
 - [ ] Write 2–3 resume bullets describing the project
 - [ ] Prepare technical interview explanations covering architectural choices, experimental methodology, evaluation limitations, and reproducibility
 - [ ] Add the project to relevant portfolio and job-application materials
@@ -127,4 +128,4 @@ The experiment records contain 38 runs, including baseline, hyperparameter, matc
 
 **Phase 7: Final Project Completion and Portfolio Readiness**
 
-The Phase 5 implementation has been merged into `main`. Core documentation, final held-out evaluation, and clean-environment reproducibility verification are complete. Remaining work focuses on integration review and portfolio and job-application preparation.
+The Phase 5 implementation has been merged into `main`. Core documentation, final held-out evaluation, and clean-environment reproducibility verification are complete. End-to-end integration workflows have been reviewed, and meaningful integration-test gaps have been addressed. Remaining work focuses on CI verification, final repository presentation, and job-application preparation.

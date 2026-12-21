@@ -102,8 +102,8 @@ The core recommendation system, experimental framework, and clean-environment re
 - [x] Review the completed Phase 5 pull request.
 - [x] Confirm CI checks pass.
 - [x] Merge the pull request into `main`.
-- [ ] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation.
-- [ ] Identify and address meaningful integration-test gaps and failure cases.
+- [x] Review end-to-end workflows covering data loading, training, checkpoint persistence, checkpoint loading, and evaluation.
+- [x] Identify and address meaningful integration-test gaps and failure cases.
 - [x] Verify the final repository state after merging.
 
 ### 7.2 Portfolio Presentation
@@ -125,7 +125,7 @@ The core recommendation system, experimental framework, and clean-environment re
 ### 7.4 Project Completion Criteria
 
 - [x] The Phase 5 work is merged into `main`.
-- [ ] Important end-to-end workflows have been reviewed.
+- [x] Important end-to-end workflows have been reviewed.
 - [x] Documentation accurately reflects the final implementation.
 - [ ] The repository is ready for public portfolio presentation.
 
