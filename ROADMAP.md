@@ -14,30 +14,32 @@
 - Training examples exclude their prediction targets.
 - Padding and truncation behave correctly.
 
-## Phase 2: Transformer Architecture
+## Phase 2: Model Architectures
 - [x] Implement item embeddings
 - [x] Implement positional embeddings
 - [x] Implement padding-aware Transformer encoder
 - [x] Produce next-item prediction logits
-- [x] Add basic model unit tests
+- [x] Add model unit tests
 - [x] Strengthen model behavior tests
+- [x] Implement no-positional-embedding architecture ablation
+- [x] Implement no-attention masked-mean-pooling ablation
 
 **Completion criteria:**
 - Input/output tensor shapes are correct.
 - Padding is handled correctly.
-- Positional information contributes to representations.
-- Gradients propagate through the model.
+- Positional information is tested.
+- Gradients propagate through the models.
 - Next-item predictions use only the supplied interaction history.
 
 ## Phase 3: Training and Optimization
-- [x] Implement individual training step
-- [x] Implement training loop
-- [x] Add validation
+- [x] Implement training and validation loops
 - [x] Implement best-model selection using validation loss
 - [x] Track training and validation loss
 - [x] Create tiny-batch overfitting experiment
 - [x] Verify successful overfitting
 - [x] Implement persistent checkpoint saving/loading
+- [x] Persist model architecture in checkpoints
+- [x] Support legacy checkpoint architecture inference
 
 **Completion criteria:**
 - Training loss decreases on a small fixed dataset.
@@ -46,11 +48,11 @@
 
 ## Phase 4: Evaluation and Baselines
 - [x] Implement popularity baseline
-- [x] Implement Recall@K
-- [x] Implement NDCG@K
+- [x] Implement Recall@K and NDCG@K
 - [x] Define candidate-item construction and ranking evaluation protocol
+- [x] Implement full-catalogue validation ranking
 - [x] Evaluate on held-out test data
-- [x] Compare Transformer against popularity baseline
+- [x] Compare recommender against popularity baseline
 
 **Completion criteria:**
 - Evaluation uses held-out interactions.
@@ -58,25 +60,33 @@
 - Model and baseline use the same evaluation protocol.
 
 ## Phase 5: Hyperparameter Tuning and Ablation Studies
-- [ ] Tune maximum sequence length
-- [ ] Tune embedding dimension
-- [ ] Tune number of attention heads and Transformer layers
-- [ ] Evaluate dropout configurations
-- [ ] Run ablation experiments
+- [x] Establish controlled experiment configurations
+- [x] Implement experiment runner and result persistence
+- [x] Tune maximum sequence length
+- [x] Tune embedding dimension
+- [x] Tune attention-head configurations
+- [x] Tune Transformer layer counts
+- [x] Evaluate dropout configurations
+- [x] Evaluate learning-rate configurations
+- [x] Run architecture ablation experiments
+- [x] Compare selected configurations across multiple seeds
+- [x] Select a final model candidate using validation results
 
 **Completion criteria:**
 - Experiments use documented configurations.
-- Changes are compared against a consistent baseline.
+- Changes are compared against a consistent evaluation protocol.
 - Results and conclusions are recorded.
 
 ## Phase 6: Final Results and Reproducibility
-- [ ] Document final architecture and design decisions
-- [ ] Record final experimental configurations
-- [ ] Document evaluation results
+- [x] Document final architecture and design decisions
+- [x] Record final experimental configurations
+- [x] Document held-out evaluation results
 - [ ] Verify reproducibility from a clean environment
-- [ ] Finalize README and project documentation
+- [x] Finalize README and project documentation
 
 **Completion criteria:**
 - A developer can reproduce the training and evaluation workflow.
 - Final results are documented with their configurations.
 - Project limitations and future improvements are identified.
+
+The clean-environment reproducibility check remains outstanding.
