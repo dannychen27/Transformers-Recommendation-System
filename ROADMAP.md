@@ -81,7 +81,7 @@
 - [x] Document final architecture and design decisions
 - [x] Record final experimental configurations
 - [x] Document held-out evaluation results
-- [ ] Verify reproducibility from a clean environment
+- [x] Verify reproducibility from a clean environment
 - [x] Finalize README and project documentation
 
 **Completion criteria:**
@@ -89,4 +89,4 @@
 - Final results are documented with their configurations.
 - Project limitations and future improvements are identified.
 
-The clean-environment reproducibility check remains outstanding.
+The clean-environment installation, test suite, lint, formatting, and held-out evaluation checks passed in a fresh virtual environment.

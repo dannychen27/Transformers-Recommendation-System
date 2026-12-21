@@ -63,7 +63,7 @@
 - [x] Record experimental configurations and results
 - [x] Document held-out evaluation results
 - [x] Update README and project documentation
-- [ ] Verify reproducibility from a clean environment
+- [x] Verify reproducibility from a clean environment
 
 ## Final Held-Out Benchmark
 
@@ -109,4 +109,4 @@ The experiment records contain 38 runs, including baseline, hyperparameter, matc
 
 **Phase 6: Final Documentation and Reproducibility**
 
-Documentation and final held-out evaluation are complete. The remaining task is to verify the workflow from a clean environment.
+Documentation, final held-out evaluation, and clean-environment reproducibility verification are complete.
