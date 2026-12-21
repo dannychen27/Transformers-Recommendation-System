@@ -17,6 +17,7 @@ def _get_model_config(model: TransformerRecommender) -> dict:
         "num_layers": model.num_layers,
         "dropout": model.dropout,
         "pad_token": model.pad_token,
+        "architecture": model.architecture,
     }
 
 
@@ -47,6 +48,30 @@ def _read_checkpoint(
 
     if not required_keys.issubset(checkpoint):
         raise ValueError("Invalid checkpoint: missing required fields.")
+
+    model_config = checkpoint["model_config"]
+    state_dict = checkpoint["model_state_dict"]
+
+    if not isinstance(model_config, dict) or not isinstance(state_dict, dict):
+        raise TypeError("Invalid checkpoint: malformed model configuration.")
+
+    if "architecture" not in model_config:
+        has_position_embedding = "position_embedding.weight" in state_dict
+        has_encoder = any(key.startswith("encoder.layers.") for key in state_dict)
+
+        if has_encoder and has_position_embedding:
+            architecture = "transformer"
+        elif has_encoder:
+            architecture = "no_positional_embeddings"
+        elif has_position_embedding:
+            architecture = "no_attention"
+        else:
+            raise ValueError("Invalid checkpoint: cannot infer architecture.")
+
+        checkpoint["model_config"] = {
+            **model_config,
+            "architecture": architecture,
+        }
 
     return checkpoint
 

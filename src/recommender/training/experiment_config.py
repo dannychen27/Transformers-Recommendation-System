@@ -21,6 +21,7 @@ class ExperimentConfig:
     """Immutable configuration for one training experiment."""
 
     name: str = "baseline"
+    architecture: str = "transformer"
     seed: int = RANDOM_SEED
 
     max_sequence_length: int = MAX_SEQUENCE_LENGTH
@@ -37,6 +38,13 @@ class ExperimentConfig:
     selection_metric: str = "validation_loss"
 
     def __post_init__(self) -> None:
+        if self.architecture not in {
+            "transformer",
+            "no_positional_embeddings",
+            "no_attention",
+        }:
+            raise ValueError("Unsupported architecture.")
+
         if not isinstance(self.name, str) or not re.fullmatch(
             r"[A-Za-z0-9_-]+", self.name
         ):

@@ -59,6 +59,7 @@ def test_load_model_from_checkpoint_reconstructs_model(tmp_path):
     assert restored_model.num_layers == model.num_layers
     assert restored_model.dropout == model.dropout
     assert restored_model.pad_token == model.pad_token
+    assert restored_model.architecture == model.architecture
     assert not restored_model.training
 
     for key, value in model.state_dict().items():
@@ -169,3 +170,62 @@ def test_load_checkpoint_rejects_invalid_checkpoint_structure(
 def test_load_checkpoint_rejects_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_model_from_checkpoint(tmp_path / "missing.pt")
+
+
+@pytest.mark.parametrize(
+    "architecture",
+    [
+        "transformer",
+        "no_positional_embeddings",
+        "no_attention",
+    ],
+)
+def test_load_model_from_checkpoint_preserves_architecture(
+    tmp_path,
+    architecture,
+):
+    model = make_model(architecture=architecture)
+    checkpoint_path = tmp_path / f"{architecture}.pt"
+
+    save_checkpoint(checkpoint_path, model)
+    restored_model = load_model_from_checkpoint(checkpoint_path)
+
+    assert restored_model.architecture == architecture
+
+    input_ids = torch.tensor([[0, 0, 1, 2], [0, 3, 4, 5]])
+    torch.testing.assert_close(
+        restored_model(input_ids),
+        model.eval()(input_ids),
+    )
+
+
+@pytest.mark.parametrize(
+    "architecture",
+    [
+        "transformer",
+        "no_positional_embeddings",
+        "no_attention",
+    ],
+)
+def test_load_model_from_legacy_checkpoint_infers_architecture(
+    tmp_path,
+    architecture,
+):
+    model = make_model(architecture=architecture)
+    checkpoint_path = tmp_path / f"legacy-{architecture}.pt"
+
+    save_checkpoint(checkpoint_path, model)
+
+    checkpoint = torch.load(checkpoint_path, weights_only=True)
+    checkpoint["model_config"].pop("architecture")
+    torch.save(checkpoint, checkpoint_path)
+
+    restored_model = load_model_from_checkpoint(checkpoint_path)
+
+    assert restored_model.architecture == architecture
+
+    input_ids = torch.tensor([[0, 0, 1, 2], [0, 3, 4, 5]])
+    torch.testing.assert_close(
+        restored_model(input_ids),
+        model.eval()(input_ids),
+    )

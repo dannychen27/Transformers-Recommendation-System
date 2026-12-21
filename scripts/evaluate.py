@@ -1,4 +1,4 @@
-"""Evaluate the Transformer against a popularity baseline."""
+"""Evaluate the selected recommender against a popularity baseline."""
 
 import torch
 from torch.utils.data import DataLoader
@@ -15,7 +15,7 @@ from recommender.evaluation.popularity import build_popularity_scores
 from recommender.evaluation.ranking import build_candidate_items, rank_items
 from recommender.training.checkpoint import load_model_from_checkpoint
 
-CHECKPOINT_PATH = "checkpoints/best_model.pt"
+CHECKPOINT_PATH = "experiments/checkpoints/ablation-no-attention-seed-42.pt"
 K_VALUES = (5, 10, 20)
 
 
@@ -60,7 +60,7 @@ def main():
     if not test_examples:
         raise ValueError("No warm-item test examples are available.")
 
-    # 5. Generate Transformer scores for the warm-item test users.
+    # 5. Generate selected-model scores for the warm-item test users.
     test_dataset = SequenceDataset(
         test_examples,
         max_sequence_length=model.max_sequence_length,
@@ -125,7 +125,7 @@ def main():
 
     print("\nRanking metrics (macro-averaged)")
     print("--------------------------------")
-    print(f"{'Metric':<12}{'Transformer':>16}{'Popularity':>16}")
+    print(f"{'Metric':<12}{'No attention':>16}{'Popularity':>16}")
 
     for k in K_VALUES:
         transformer_recall = recall_at_k(transformer_rankings, targets, k)

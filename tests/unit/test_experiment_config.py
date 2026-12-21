@@ -9,6 +9,7 @@ def test_experiment_config_uses_baseline_defaults():
     config = ExperimentConfig()
 
     assert config.name == "baseline"
+    assert config.architecture == "transformer"
     assert config.seed == 42
     assert config.max_sequence_length == 5
     assert config.embedding_dim == 64
@@ -32,6 +33,7 @@ def test_experiment_config_is_immutable():
     "overrides",
     [
         {"name": ""},
+        {"architecture": "unsupported"},
         {"name": "../baseline"},
         {"name": "experiment name"},
         {"seed": 0},

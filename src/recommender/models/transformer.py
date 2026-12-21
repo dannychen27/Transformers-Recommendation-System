@@ -14,6 +14,7 @@ class TransformerRecommender(nn.Module):
         num_layers: int = 2,
         dropout: float = 0.1,
         pad_token: int = 0,
+        architecture: str = "transformer",
     ) -> None:
         """Initialize the Transformer recommender.
 
@@ -25,9 +26,18 @@ class TransformerRecommender(nn.Module):
             num_layers: Number of Transformer encoder layers.
             dropout: Dropout probability used in the Transformer.
             pad_token: Item ID used for padding.
+            architecture: Model variant to use.
         """
         super().__init__()
 
+        if architecture not in {
+            "transformer",
+            "no_positional_embeddings",
+            "no_attention",
+        }:
+            raise ValueError("Unsupported architecture.")
+
+        self.architecture = architecture
         self.num_items = num_items
         self.max_sequence_length = max_sequence_length
         self.embedding_dim = embedding_dim
@@ -42,22 +52,27 @@ class TransformerRecommender(nn.Module):
             padding_idx=pad_token,
         )
 
-        self.position_embedding = nn.Embedding(
-            max_sequence_length,
-            embedding_dim,
+        self.position_embedding = (
+            nn.Embedding(max_sequence_length, embedding_dim)
+            if architecture != "no_positional_embeddings"
+            else None
         )
 
-        encoder_layer = nn.TransformerEncoderLayer(
-            d_model=embedding_dim,
-            nhead=num_heads,
-            dropout=dropout,
-            batch_first=True,
-        )
-
-        self.encoder = nn.TransformerEncoder(
-            encoder_layer,
-            num_layers=num_layers,
-        )
+        if architecture == "no_attention":
+            self.encoder = None
+            self.pool_dropout = nn.Dropout(dropout)
+        else:
+            encoder_layer = nn.TransformerEncoderLayer(
+                d_model=embedding_dim,
+                nhead=num_heads,
+                dropout=dropout,
+                batch_first=True,
+            )
+            self.encoder = nn.TransformerEncoder(
+                encoder_layer,
+                num_layers=num_layers,
+            )
+            self.pool_dropout = nn.Identity()
 
         self.output = nn.Linear(
             embedding_dim,
@@ -88,15 +103,22 @@ class TransformerRecommender(nn.Module):
         ).unsqueeze(0)
 
         x = self.item_embedding(input_ids)
-        x = x + self.position_embedding(positions)
 
-        x = self.encoder(
-            x,
-            src_key_padding_mask=padding_mask,
-        )
+        if self.position_embedding is not None:
+            x = x + self.position_embedding(positions)
 
-        # Because we left-pad, the final position contains
-        # the most recent real interaction.
-        x = x[:, -1, :]
+        if self.architecture == "no_attention":
+            valid_positions = (~padding_mask).unsqueeze(-1)
+            masked_x = x * valid_positions
+            valid_counts = valid_positions.sum(dim=1).clamp(min=1)
+            x = masked_x.sum(dim=1) / valid_counts
+            x = self.pool_dropout(x)
+        else:
+            x = self.encoder(
+                x,
+                src_key_padding_mask=padding_mask,
+            )
+            # Left padding places the latest interaction last.
+            x = x[:, -1, :]
 
         return self.output(x)
