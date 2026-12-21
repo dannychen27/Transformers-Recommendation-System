@@ -24,6 +24,8 @@ runs/
 # Testing
 .pytest_cache/
 .coverage
+.coverage.*
+htmlcov/
 
 # Ruff
 .ruff_cache/
@@ -32,4 +34,5 @@ runs/
 *.egg-info/
 
 # Generated experiment outputs
+experiments/checkpoints/
 experiments/results/
