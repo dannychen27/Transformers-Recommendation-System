@@ -103,8 +103,33 @@ The evaluation should specify:
 
 The Transformer and popularity baseline must use the same candidate set and evaluation protocol.
 
-## 4.7 Current Evaluation Status
+## 4.7 Implemented Evaluation
 
-The current training script evaluates cross-entropy loss on validation and test examples.
+The project implements loss-based evaluation and full-catalogue ranking
+evaluation.
 
-Recall@K, NDCG@K, the popularity baseline, and the final ranking evaluation protocol have not yet been implemented.
+The evaluation pipeline includes:
+
+- Cross-entropy loss evaluation on validation and test examples.
+- A popularity baseline calculated from training interactions only.
+- Warm-item candidate-catalogue construction.
+- Exclusion of previously observed items from each user's candidates.
+- Exclusion of the padding token from recommendation candidates.
+- Full-catalogue Recall@K and NDCG@K over the eligible warm-item candidate set.
+- Macro-averaging of ranking metrics across eligible users.
+
+The final held-out evaluation uses the selected no-attention checkpoint
+and compares it against the popularity baseline over the same warm-item
+candidate catalogue and history-exclusion protocol.
+
+The evaluation includes 940 warm-item test users and 1,678 warm-item
+candidates. Three cold-start test targets are excluded because the
+evaluation protocol considers only targets represented in the warm-item
+catalogue.
+
+The final results are documented in the README and in
+[05-experiments-and-design-decisions.md](05-experiments-and-design-decisions.md).
+
+The model outperformed popularity across all six reported Recall@K and
+NDCG@K metrics. These results apply to this dataset and evaluation
+protocol; they do not establish generalization to other datasets.

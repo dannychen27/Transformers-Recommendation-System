@@ -266,6 +266,7 @@ The final model's held-out results should therefore be interpreted as evidence t
 ## 5.11 Experimental Tracking and Reproducibility
 
 The experiment framework records:
+
 - Experiment name and architecture.
 - Random seed.
 - Model and training hyperparameters.
@@ -275,31 +276,54 @@ The experiment framework records:
 - Total experiment duration.
 - Checkpoint path.
 
-Each experiment has its own configuration and history files. A cumulative CSV records experiment-level results.
+Each experiment has its own configuration and history files. A cumulative
+CSV records experiment-level results.
 
-The baseline framework was run again with the same seed and configuration. The `baseline-framework-v2` run reproduced the original baseline training trajectory and validation ranking metrics.
+The baseline framework was run again with the same seed and configuration.
+The `baseline-framework-v2` run reproduced the original baseline training
+trajectory and validation ranking metrics.
 
-This verifies consistency for that repeated run in the existing environment. A clean-environment reproduction has not yet been verified.
+The project also completed clean-environment verification using a fresh
+virtual environment. The documented installation workflow was exercised,
+and the test suite, Ruff lint checks, formatting checks, and held-out
+evaluation completed successfully.
+
+This verifies the documented workflow in the tested clean Python
+environment. It does not establish bit-for-bit reproducibility across
+different hardware, operating systems, or library versions.
 
 ## 5.12 Limitations and Future Work
 
 The experiments have several limitations:
 
-- MovieLens ratings are treated as unweighted interactions rather than explicit preference labels.
-- The dataset is relatively small and may not represent larger-scale recommendation workloads.
-- Most parameter sweeps began with a single seed; matched comparisons used three seeds.
-- Three seeds provide limited evidence about variability and do not establish statistical significance.
-- The selected no-attention architecture was chosen based on validation performance and efficiency, but its final test result comes from one selected seed.
-- The earlier Transformer and final no-attention test results are not a perfectly controlled comparison.
-- Clean-environment reproducibility has not yet been verified.
-- No user or item metadata, content features, or contextual signals are incorporated.
+- MovieLens ratings are treated as unweighted interactions rather than
+  explicit preference labels.
+- The dataset is relatively small and may not represent larger-scale
+  recommendation workloads.
+- Most parameter sweeps began with a single seed; matched comparisons
+  used three seeds.
+- Three seeds provide limited evidence about variability and do not
+  establish statistical significance.
+- The selected no-attention architecture was chosen based on validation
+  performance and efficiency, but its final test result comes from one
+  selected seed.
+- The earlier Transformer and final no-attention test results are not a
+  perfectly controlled comparison.
+- No user or item metadata, content features, or contextual signals are
+  incorporated.
+
+Clean-environment installation and evaluation have been verified, but
+the scope of verification is limited to the tested environment and
+workflow. Reproducibility across different hardware and software
+environments remains an open question.
 
 Potential future work includes:
+
 - Repeating final-model evaluation across multiple seeds.
 - Evaluating on a larger recommendation dataset.
 - Exploring richer interaction signals and item metadata.
 - Comparing additional pooling and sequence-aggregation strategies.
-- Verifying the full workflow from a clean environment.
+- Investigating cold-start recommendation and recommendation diversity.
 
 ## 5.13 Summary of Design Decisions
 

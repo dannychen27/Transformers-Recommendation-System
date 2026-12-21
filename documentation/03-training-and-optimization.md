@@ -96,14 +96,34 @@ This prevents the final epoch from automatically being treated as the best model
 
 ## 3.7 Tiny-Batch Overfitting Experiment
 
-The project includes `scripts/overfit_tiny.py`, which repeatedly trains on a fixed batch of 16 examples.
+The project includes `scripts/overfit_tiny.py`, which repeatedly trains
+on a fixed batch of 16 examples.
 
-The purpose is to verify that the model and optimization pipeline can learn a small dataset when the training examples remain unchanged.
+The model successfully overfit the fixed batch. Recorded loss decreased
+from approximately 7.6100 to 0.0068 over 200 optimization steps.
 
-Successful overfitting has not yet been verified.
+This verifies that the model and optimization pipeline can learn a small
+fixed dataset. It is a focused sanity check, not evidence of
+generalization performance.
 
 ## 3.8 Checkpointing
 
-Persistent model checkpoint saving and loading have not yet been implemented.
+The project implements persistent model checkpoint saving and loading.
 
-The current best-model selection mechanism retains model parameters in memory only.
+Checkpoints preserve model state and architecture information needed to
+reconstruct the corresponding recommender. The loading utilities also
+support architecture inference for legacy checkpoints that predate the
+stored architecture metadata.
+
+The training and experiment workflows save checkpoints so trained models
+can be restored independently of the original training process.
+
+Generated experiment checkpoints are stored under
+`experiments/checkpoints/` and excluded from version control.
+
+The selected final evaluation checkpoint is:
+
+`experiments/checkpoints/ablation-no-attention-seed-42.pt`
+
+Checkpoint persistence and reconstruction are covered by unit and
+integration tests, including an end-to-end checkpoint-to-ranking test.

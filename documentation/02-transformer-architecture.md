@@ -96,9 +96,10 @@ A causal attention mask is therefore unnecessary for this final-position predict
 
 A causal mask would be needed if the model were instead trained to make next-item predictions at every sequence position in parallel.
 
-## 2.7 Current Architecture Configuration
+## 2.7 Architecture Configurations and Final Model
 
-The current experimental configuration is:
+The following configuration describes the Transformer reference
+architecture used in the hyperparameter and architecture experiments.
 
 | Parameter | Value |
 |---|---:|
@@ -110,4 +111,14 @@ The current experimental configuration is:
 | Padding token | 0 |
 | Output | Next-item prediction logits |
 
-These values are initial experimental choices, not tuned hyperparameters.
+The selected final model is the no-attention architecture, not this
+Transformer encoder. It retains item embeddings and positional embeddings,
+but replaces the Transformer encoder with masked mean pooling over valid
+(non-padding) sequence positions.
+
+The final model uses embedding dimension 64, maximum sequence length 5,
+and dropout 0.2. Attention-head and Transformer-layer settings do not
+affect this model because it does not contain self-attention.
+
+See [05-experiments-and-design-decisions.md](05-experiments-and-design-decisions.md)
+for the experimental results and model-selection rationale.
